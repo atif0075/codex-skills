@@ -1,0 +1,63 @@
+{
+  "version": "1.0.0",
+  "owner": "growth-team",
+  "conventions": {
+    "event_case": "snake_case object_action, past tense",
+    "property_case": "snake_case",
+    "ids": "string ids, never emails"
+  },
+  "properties": {
+    "app_version": {"type": "string", "description": "Client build version", "global": true},
+    "platform": {"type": "string", "enum": ["web", "ios", "android", "server"], "description": "Where the event fired", "global": true},
+    "workspace_id": {"type": "string", "description": "Workspace the action belongs to", "global": true},
+    "project_id": {"type": "string", "description": "Internal project id"},
+    "template": {"type": "string", "enum": ["blank", "kanban", "roadmap"], "description": "Template used to create the project"},
+    "invite_count": {"type": "integer", "description": "Number of invitations sent in one action"},
+    "invitee_email_hash": {"type": "string", "description": "SHA-256 of lowercased invitee email", "pii": true, "pii_handling": "hashed server-side with a secret salt; raw email never sent to vendors"},
+    "from_plan": {"type": "string", "enum": ["free", "pro", "team"], "description": "Plan before the change"},
+    "to_plan": {"type": "string", "enum": ["free", "pro", "team"], "description": "Plan after the change"},
+    "format": {"type": "string", "enum": ["csv", "pdf", "png"], "description": "Export file format"}
+  },
+  "events": {
+    "project_created": {
+      "description": "A project was created and saved.",
+      "owner": "core-product",
+      "source": "server",
+      "trigger": "After the project row is committed in ProjectService.create",
+      "question": "Which templates lead to retained workspaces?",
+      "properties": {"project_id": {"required": true}, "template": {"required": true}},
+      "status": "active",
+      "added_in": "1.0.0"
+    },
+    "member_invited": {
+      "description": "One or more teammates were invited.",
+      "owner": "growth-team",
+      "source": "server",
+      "trigger": "After invitations are persisted (not on button click)",
+      "question": "Does inviting in week 1 predict retention?",
+      "properties": {"invite_count": {"required": true}, "invitee_email_hash": {"required": false}},
+      "status": "active",
+      "added_in": "1.0.0"
+    },
+    "report_exported": {
+      "description": "A report export finished and the file was delivered.",
+      "owner": "reporting",
+      "source": "client",
+      "trigger": "When the download starts in the browser",
+      "question": "Which export formats are used by paying workspaces?",
+      "properties": {"format": {"required": true}, "project_id": {"required": true}},
+      "status": "active",
+      "added_in": "1.0.0"
+    },
+    "subscription_upgraded": {
+      "description": "Billing plan moved to a higher tier.",
+      "owner": "monetization",
+      "source": "server",
+      "trigger": "On the billing provider webhook confirming the new plan",
+      "question": "What converts free workspaces to paid?",
+      "properties": {"from_plan": {"required": true}, "to_plan": {"required": true}},
+      "status": "active",
+      "added_in": "1.0.0"
+    }
+  }
+}
